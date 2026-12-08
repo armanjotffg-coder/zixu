@@ -1,0 +1,1906 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ZixuDNS — Free & VIP Subdomain Provider</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'sans-serif'],
+          },
+          colors: {
+            gold: {
+              50: '#fffdf5',
+              100: '#fef8e1',
+              200: '#fdeeb8',
+              300: '#fcdf85',
+              400: '#facb4c',
+              500: '#f5b31a',
+              600: '#d9900d',
+              700: '#b46b0e',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #ffffff;
+      color: #0f172a;
+      overflow-x: hidden;
+    }
+    .glass-card {
+      background: rgba(255, 255, 255, 0.78);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(245, 179, 26, 0.22);
+      box-shadow: 0 10px 30px -10px rgba(15, 23, 42, 0.06), 0 4px 12px -4px rgba(245, 179, 26, 0.08);
+    }
+    .glass-sidebar {
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-right: 1px solid rgba(226, 232, 240, 0.85);
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f8fafc;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+    .text-gold-gradient {
+      background: linear-gradient(135deg, #d9900d 0%, #f5b31a 50%, #b46b0e 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .btn-gold {
+      background: linear-gradient(135deg, #f5b31a 0%, #d9900d 100%);
+      color: #ffffff;
+      transition: all 0.2s ease;
+    }
+    .btn-gold:hover {
+      filter: brightness(1.05);
+      transform: translateY(-1px);
+      box-shadow: 0 8px 20px -4px rgba(217, 144, 13, 0.38);
+    }
+    .btn-gold:active {
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-amber-100 selection:text-amber-900">
+
+  <!-- Subtle Gold Glitter Background Canvas -->
+  <canvas id="glitterCanvas" class="fixed inset-0 pointer-events-none z-0"></canvas>
+
+  <!-- Toast / Message Box Container -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- Mobile Top Header -->
+  <header class="lg:hidden sticky top-0 z-30 glass-sidebar border-b border-slate-200/80 px-4 py-3 flex items-center justify-between">
+    <div class="flex items-center gap-2.5">
+      <div>
+        <span class="font-display font-extrabold text-lg tracking-tight text-slate-900">zixu<span class="text-gold-gradient">DNS</span></span>
+      </div>
+    </div>
+    <div class="flex items-center gap-2">
+      <button onclick="openAuthModal()" id="mobileAuthBtn" class="px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs font-bold">
+        Login
+      </button>
+      <button id="mobileMenuBtn" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
+        <i data-lucide="menu" class="w-5 h-5"></i>
+      </button>
+    </div>
+  </header>
+
+  <!-- Mobile Sidebar Backdrop -->
+  <div id="sidebarBackdrop" class="fixed inset-0 bg-slate-900/30 backdrop-blur-xs z-30 hidden lg:hidden"></div>
+
+  <!-- Main Layout Wrapper -->
+  <div class="relative z-10 flex min-h-screen">
+
+    <!-- Left-Hand Navigation Sidebar -->
+    <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-40 h-screen w-72 glass-sidebar flex flex-col justify-between transition-transform duration-300 -translate-x-full lg:translate-x-0">
+      <div>
+        <!-- Brand Header (Logo strictly hidden from public sidebar) -->
+        <div class="p-6 flex items-center justify-between">
+          <div>
+            <h1 class="font-display font-extrabold text-xl tracking-tight text-slate-900 leading-none">zixu<span class="text-gold-gradient">DNS</span></h1>
+            <p class="text-[11px] font-medium text-slate-400 mt-1">URL to Domain & DNS Hub</p>
+          </div>
+          <button id="closeSidebarBtn" class="lg:hidden p-2 rounded-lg text-slate-400 hover:text-slate-600">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+
+        <!-- User Account Card -->
+        <div class="px-4 mb-3">
+          <div id="sidebarUserCard" class="p-3 rounded-2xl bg-slate-50 border border-slate-200/80 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <p id="sidebarUserEmail" class="text-xs font-bold text-slate-800 truncate">Guest User</p>
+              <p id="sidebarUserRole" class="text-[10px] text-slate-400">Sign in to manage domains</p>
+            </div>
+            <button onclick="openAuthModal()" id="sidebarAuthBtn" class="px-3 py-1.5 rounded-xl btn-gold text-xs font-bold shrink-0 cursor-pointer">
+              Login
+            </button>
+          </div>
+        </div>
+
+        <!-- Navigation Links -->
+        <nav class="px-4 space-y-1.5 mt-2">
+          <button onclick="navigateTo('home')" data-nav="home" class="nav-item w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition-all bg-amber-50 text-amber-800 border border-amber-200/70">
+            <i data-lucide="link" class="w-4 h-4 text-amber-600"></i>
+            <span>URL to Domain</span>
+          </button>
+
+          <button onclick="navigateTo('pricing')" data-nav="pricing" class="nav-item w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-all">
+            <i data-lucide="crown" class="w-4 h-4 text-amber-500"></i>
+            <span>Pricing Tiers</span>
+            <span class="ml-auto text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-amber-100 text-amber-700">VIP</span>
+          </button>
+
+          <button onclick="navigateTo('mydomains')" data-nav="mydomains" class="nav-item w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-all">
+            <i data-lucide="layers" class="w-4 h-4 text-slate-500"></i>
+            <span>My Domains</span>
+            <span id="myDomainsBadge" class="ml-auto text-xs font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">0</span>
+          </button>
+
+          <button onclick="navigateTo('guide')" data-nav="guide" class="nav-item w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-all">
+            <i data-lucide="book-open" class="w-4 h-4 text-slate-500"></i>
+            <span>URL & DNS Guide</span>
+          </button>
+        </nav>
+      </div>
+
+      <!-- Sidebar Footer & Strictly Owner-Only Admin Trigger -->
+      <div class="p-4 border-t border-slate-100 space-y-3">
+        <div class="p-3.5 rounded-2xl bg-gradient-to-br from-amber-50 to-orange-50/60 border border-amber-200/60">
+          <div class="flex items-center gap-2 text-xs font-bold text-amber-900">
+            <i data-lucide="zap" class="w-3.5 h-3.5 text-amber-600"></i>
+            <span>Auto SSL & Search Ready</span>
+          </div>
+          <p class="text-[11px] text-amber-800/80 mt-1 leading-relaxed">
+            Connect Netlify, Vercel, or Lovable with free HTTPS & Google indexing.
+          </p>
+        </div>
+
+        <!-- Visible ONLY when signed in with armanjotffg@gmail.com -->
+        <button id="ownerAdminSidebarBtn" onclick="openAdminGate()" class="hidden w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-bold text-amber-900 bg-amber-100/70 hover:bg-amber-200/70 border border-amber-300/70 transition cursor-pointer">
+          <span class="flex items-center gap-2">
+            <i data-lucide="shield-check" class="w-4 h-4 text-amber-700"></i>
+            <span>Owner Admin Panel</span>
+          </span>
+          <span id="adminStatusDot" class="w-2 h-2 rounded-full bg-amber-500"></span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 min-w-0 px-4 sm:px-8 lg:px-12 py-8 max-w-6xl mx-auto">
+
+      <!-- SECTION 1: HOME / CHECK SUBDOMAIN -->
+      <section id="section-home" class="space-y-8">
+        <!-- Hero Banner -->
+        <div class="text-center max-w-3xl mx-auto pt-2 sm:pt-6">
+          <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-50 border border-amber-200/80 text-amber-800 text-xs font-semibold mb-5 shadow-2xs">
+            <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
+            <span>Free & VIP Subdomains • Free HTTPS SSL Included</span>
+          </div>
+          <h2 class="font-display font-extrabold text-3xl sm:text-5xl text-slate-900 tracking-tight leading-tight">
+            Convert Any <span class="text-gold-gradient">URL to Domain</span> in Seconds
+          </h2>
+          <p class="text-slate-500 text-sm sm:text-base mt-3 max-w-xl mx-auto leading-relaxed">
+            Paste your Netlify, Lovable, or website link and attach it to a clean domain. Start Free (₹0), Medium (₹50), or VIP (₹150).
+          </p>
+        </div>
+
+        <!-- URL to Domain & Availability Checker Box -->
+        <div class="glass-card rounded-3xl p-5 sm:p-8 max-w-3xl mx-auto">
+          <form id="checkDomainForm" class="space-y-4">
+            <!-- Quick URL Paste Bar -->
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1.5">1. Paste Your Existing Website URL (Optional Auto-Fill)</label>
+              <div class="relative">
+                <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                  <i data-lucide="link-2" class="w-4 h-4 text-amber-500"></i>
+                </div>
+                <input
+                  type="text"
+                  id="sourceUrlInput"
+                  placeholder="https://mysite.netlify.app or https://my-project.lovable.app"
+                  autocomplete="off"
+                  class="w-full pl-10 pr-4 py-3 rounded-2xl bg-slate-50/80 border border-slate-200 text-slate-800 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-amber-400 focus:bg-white transition"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1.5">2. Choose Your New Short Domain Name</label>
+              <div class="flex flex-col sm:flex-row gap-3">
+                <!-- Subdomain Input -->
+                <div class="flex-1 relative">
+                  <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                    <i data-lucide="at-sign" class="w-4 h-4 text-slate-400"></i>
+                  </div>
+                  <input
+                    type="text"
+                    id="subdomainInput"
+                    placeholder="yourname (e.g. rahul, ff, pro)"
+                    autocomplete="off"
+                    class="w-full pl-10 pr-4 py-3.5 rounded-2xl bg-white border border-slate-200 text-slate-900 font-semibold text-base focus:outline-none focus:ring-2 focus:ring-amber-400 focus:border-amber-400 transition"
+                    required
+                  />
+                </div>
+
+                <!-- Root Extension Selector -->
+                <div class="sm:w-64">
+                  <select
+                    id="extensionSelect"
+                    class="w-full px-4 py-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-slate-800 font-semibold text-sm sm:text-base focus:outline-none focus:ring-2 focus:ring-amber-400 cursor-pointer"
+                  >
+                    <!-- Populated dynamically -->
+                  </select>
+                </div>
+
+                <!-- Check Button -->
+                <button
+                  type="submit"
+                  class="btn-gold px-7 py-3.5 rounded-2xl font-bold text-sm sm:text-base flex items-center justify-center gap-2 shrink-0 shadow-sm cursor-pointer"
+                >
+                  <i data-lucide="search" class="w-4 h-4"></i>
+                  <span>Check</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Live Tier Hint Bar -->
+            <div id="tierHintBar" class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 px-1">
+              <span>Selected tier rules will appear here.</span>
+              <span class="font-medium text-amber-700">Auto CNAME & Free HTTPS SSL</span>
+            </div>
+          </form>
+
+          <!-- Availability Result Box -->
+          <div id="availabilityResult" class="hidden mt-6 pt-6 border-t border-slate-100">
+            <!-- Dynamically injected result + configuration form -->
+          </div>
+        </div>
+
+        <!-- Quick Stats -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 max-w-4xl mx-auto">
+          <div class="glass-card rounded-2xl p-5 flex items-center gap-4">
+            <div class="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+              <i data-lucide="lock" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <p class="text-xs font-medium text-slate-400">Security & SEO</p>
+              <p class="text-lg font-extrabold text-slate-900">HTTPS + Search</p>
+            </div>
+          </div>
+
+          <div class="glass-card rounded-2xl p-5 flex items-center gap-4">
+            <div class="w-11 h-11 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
+              <i data-lucide="crown" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <p class="text-xs font-medium text-slate-400">VIP Short Names</p>
+              <p class="text-lg font-extrabold text-slate-900">2–3 Letters</p>
+            </div>
+          </div>
+
+          <div class="glass-card rounded-2xl p-5 flex items-center gap-4">
+            <div class="w-11 h-11 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
+              <i data-lucide="server" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <p class="text-xs font-medium text-slate-400">DNS Records</p>
+              <p class="text-lg font-extrabold text-slate-900">CNAME / A / URL</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 2: PRICING TIERS -->
+      <section id="section-pricing" class="hidden space-y-8">
+        <div class="text-center max-w-2xl mx-auto">
+          <h2 class="font-display font-extrabold text-3xl text-slate-900">Simple, Transparent Tiers</h2>
+          <p class="text-slate-500 text-sm sm:text-base mt-2">Choose the right domain tier for your project—from free personal sites to ultra-short VIP brand names.</p>
+        </div>
+
+        <div id="pricingCardsGrid" class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <!-- Populated dynamically from active root domains -->
+        </div>
+      </section>
+
+      <!-- SECTION 3: MY DOMAINS DASHBOARD -->
+      <section id="section-mydomains" class="hidden space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h2 class="font-display font-extrabold text-2xl sm:text-3xl text-slate-900">My Subdomains</h2>
+            <p class="text-slate-500 text-sm mt-1">Manage DNS target records and check order activation status.</p>
+          </div>
+          <button onclick="navigateTo('home')" class="btn-gold px-5 py-2.5 rounded-xl text-sm font-bold inline-flex items-center gap-2 self-start">
+            <i data-lucide="plus" class="w-4 h-4"></i>
+            <span>New Subdomain</span>
+          </button>
+        </div>
+
+        <div id="myDomainsList" class="space-y-4">
+          <!-- Populated dynamically -->
+        </div>
+      </section>
+
+      <!-- SECTION 4: DNS SETUP GUIDE -->
+      <section id="section-guide" class="hidden space-y-6 max-w-4xl">
+        <div>
+          <h2 class="font-display font-extrabold text-2xl sm:text-3xl text-slate-900">How to Connect Your Website (Free HTTPS 🔒)</h2>
+          <p class="text-slate-500 text-sm mt-1">Follow these 2 simple steps to point your ZixuDNS subdomain to Netlify, Vercel, or Lovable with free SSL.</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <div class="glass-card rounded-2xl p-6 space-y-3">
+            <div class="w-9 h-9 rounded-xl bg-amber-100 text-amber-700 font-extrabold flex items-center justify-center text-sm">1</div>
+            <h3 class="font-bold text-slate-900 text-lg">Add Domain in Netlify / Vercel</h3>
+            <p class="text-sm text-slate-600 leading-relaxed">
+              In Netlify (<strong>Domain Management → Add Custom Domain</strong>) or Vercel, enter your subdomain (e.g., <code class="bg-slate-100 px-1.5 py-0.5 rounded text-xs">rahul.zixu.run.place</code>). They automatically issue a free <strong>HTTPS SSL lock</strong>!
+            </p>
+          </div>
+
+          <div class="glass-card rounded-2xl p-6 space-y-3">
+            <div class="w-9 h-9 rounded-xl bg-amber-100 text-amber-700 font-extrabold flex items-center justify-center text-sm">2</div>
+            <h3 class="font-bold text-slate-900 text-lg">Enter Your Netlify Link in ZixuDNS</h3>
+            <p class="text-sm text-slate-600 leading-relaxed">
+              Paste your <code class="bg-slate-100 px-1.5 py-0.5 rounded text-xs">yourname.netlify.app</code> URL here. Our DNS points it automatically so your site appears on Google Search under your new domain!
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 5: SECRET OWNER ADMIN PANEL (ONLY FOR armanjotffg@gmail.com) -->
+      <section id="section-admin" class="hidden space-y-8">
+        <!-- Restricted Owner Logo Banner (Rendered ONLY when logged in as armanjotffg@gmail.com) -->
+        <div id="ownerExclusiveLogoBox" class="hidden glass-card rounded-3xl p-5 border-2 border-amber-400/70 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div class="flex items-center gap-4">
+            <div id="ownerLogoGraphic" class="w-14 h-14 rounded-2xl btn-gold flex items-center justify-center shadow-md shrink-0 overflow-hidden">
+              <svg viewBox="0 0 64 64" class="w-9 h-9 text-white" fill="none">
+                <path d="M14 20H50L22 44H50" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+                <circle cx="50" cy="20" r="4" fill="#fffdf5"/>
+                <circle cx="14" cy="44" r="4" fill="#fffdf5"/>
+              </svg>
+            </div>
+            <div>
+              <div class="flex items-center gap-2">
+                <h3 class="font-display font-extrabold text-xl text-slate-900">zixu<span class="text-gold-gradient">DNS</span> Official</h3>
+                <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-extrabold uppercase">Verified Owner</span>
+              </div>
+              <p class="text-xs text-slate-500 mt-0.5">Logged in as <strong class="text-slate-800">armanjotffg@gmail.com</strong> • Exclusive Owner Control</p>
+            </div>
+          </div>
+          <span class="text-[11px] font-semibold text-amber-700 bg-amber-50 px-3 py-1.5 rounded-xl border border-amber-200">
+            Admin & Logo Hidden from Public Users
+          </span>
+        </div>
+
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 pb-5">
+          <div>
+            <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-lg bg-slate-900 text-amber-400 text-xs font-bold mb-2">
+              <i data-lucide="shield" class="w-3.5 h-3.5"></i>
+              <span>OWNER CONTROL CENTER</span>
+            </div>
+            <h2 class="font-display font-extrabold text-2xl sm:text-3xl text-slate-900">Admin Panel</h2>
+            <p class="text-slate-500 text-sm mt-1">Gift free VIP/Medium domains, edit domain prices, track buyers, and manage DNS API.</p>
+          </div>
+          <button onclick="logoutAdmin()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-rose-50 hover:text-rose-600 text-slate-600 text-xs font-bold transition self-start">
+            Lock Admin Panel
+          </button>
+        </div>
+
+        <!-- Admin Tabs -->
+        <div class="flex flex-wrap gap-2">
+          <button onclick="switchAdminTab('orders')" data-admintab="orders" class="admin-tab px-4 py-2 rounded-xl text-xs font-bold bg-slate-900 text-white">
+            Orders & Approvals (<span id="pendingOrdersCount">0</span>)
+          </button>
+          <button onclick="switchAdminTab('gift')" data-admintab="gift" class="admin-tab px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200">
+            🎁 Gift Any Domain Free
+          </button>
+          <button onclick="switchAdminTab('extensions')" data-admintab="extensions" class="admin-tab px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200">
+            Root Domains & Prices
+          </button>
+          <button onclick="switchAdminTab('allsubdomains')" data-admintab="allsubdomains" class="admin-tab px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200">
+            User Activity & Buyers (<span id="totalUsersDomainsCount">0</span>)
+          </button>
+          <button onclick="switchAdminTab('cloudflare')" data-admintab="cloudflare" class="admin-tab px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200">
+            DNS API & UPI Settings
+          </button>
+        </div>
+
+        <!-- Tab 1: Orders & Approvals -->
+        <div id="admintab-orders" class="space-y-4">
+          <div id="adminOrdersList" class="space-y-3"></div>
+        </div>
+
+        <!-- Tab 2: Gift Any Domain (Even VIP) Free to Any User -->
+        <div id="admintab-gift" class="hidden">
+          <div class="glass-card rounded-2xl p-6 max-w-2xl space-y-4 border-2 border-amber-300/60">
+            <div>
+              <h3 class="font-bold text-slate-900 text-lg">🎁 Grant / Gift Any Domain Free (VIP, Medium, or Free)</h3>
+              <p class="text-xs text-slate-500 mt-1">Assign any subdomain (even 2-letter VIP names) directly to a user's email for ₹0—no payment or length restriction.</p>
+            </div>
+            <form id="adminGiftForm" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Subdomain Name (Any Length)</label>
+                <input type="text" id="giftSubName" placeholder="e.g. ff, vip, rohit" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Choose Root Domain (Any Tier)</label>
+                <select id="giftExtSelect" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold bg-white"></select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Recipient User Email</label>
+                <input type="email" id="giftUserEmail" placeholder="friend@gmail.com" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-medium" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Target Website URL / IP</label>
+                <input type="text" id="giftTargetUrl" placeholder="friend-site.netlify.app" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-mono" />
+              </div>
+              <div class="sm:col-span-2 pt-1">
+                <button type="submit" class="btn-gold w-full py-3 rounded-xl text-sm font-bold cursor-pointer">
+                  Activate & Gift Domain for ₹0 Now
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <!-- Tab 3: Root Domains & Dynamic Pricing -->
+        <div id="admintab-extensions" class="hidden space-y-6">
+          <div class="glass-card rounded-2xl p-6">
+            <h3 class="font-bold text-slate-900 text-base mb-1">Add New Root Domain</h3>
+            <p class="text-xs text-slate-500 mb-4">Add a new root domain and set its tier price (₹0, ₹50, ₹150, etc.).</p>
+            <form id="addExtensionForm" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+              <input type="text" id="newExtDomain" placeholder=".zixu.run.place" required class="px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-medium" />
+              <select id="newExtTier" class="px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-medium bg-white">
+                <option value="Free">Free Tier</option>
+                <option value="Medium">Medium Tier</option>
+                <option value="VIP">VIP Tier</option>
+              </select>
+              <input type="number" id="newExtPrice" placeholder="Price ₹" min="0" required class="px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-medium" />
+              <input type="number" id="newExtMinLen" placeholder="Min chars" min="1" max="15" value="3" required class="px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-medium" />
+              <button type="submit" class="btn-gold px-4 py-2.5 rounded-xl text-sm font-bold cursor-pointer">Add Domain</button>
+            </form>
+          </div>
+
+          <div id="adminExtensionsList" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+        </div>
+
+        <!-- Tab 4: User Activity & All Registered Subdomains -->
+        <div id="admintab-allsubdomains" class="hidden space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <p class="text-xs font-semibold text-slate-500">Live log showing every domain claimed, who bought/received it, price paid, and target site.</p>
+            <input type="text" id="adminActivitySearch" oninput="renderAdminPanel()" placeholder="Filter by user email or domain..." class="px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-medium bg-white sm:w-64" />
+          </div>
+          <div id="adminAllSubdomainsList" class="space-y-3"></div>
+        </div>
+
+        <!-- Tab 5: DNS API (FreeDomain.one + Cloudflare) & UPI Settings -->
+        <div id="admintab-cloudflare" class="hidden">
+          <div class="glass-card rounded-2xl p-6 max-w-2xl space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 class="font-bold text-slate-900 text-lg">Automatic DNS API & UPI Settings</h3>
+              <span class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-bold">FreeDomain.one + CF Ready</span>
+            </div>
+            <p class="text-xs text-slate-500">Connect your <strong>FreeDomain.one (DNSExit) API Key</strong> so subdomains on <code class="bg-slate-100 px-1 rounded">.free1.work.gd</code>, <code class="bg-slate-100 px-1 rounded">.zixu.run.place</code>, and <code class="bg-slate-100 px-1 rounded">.vip1.linkpc.net</code> auto-create CNAME records automatically!</p>
+            <form id="settingsForm" class="space-y-4">
+              <div class="p-3.5 rounded-2xl bg-amber-50/80 border border-amber-200 flex items-center justify-between gap-3">
+                <div>
+                  <p class="text-xs font-extrabold text-amber-950">100% Hands-Free Auto-Approve (Medium & VIP)</p>
+                  <p class="text-[11px] text-amber-800/80">Automatically activate & push DNS as soon as user submits UTR.</p>
+                </div>
+                <input type="checkbox" id="settingAutoApprove" class="w-5 h-5 accent-amber-600 rounded cursor-pointer" />
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Owner UPI ID (for Medium & VIP orders)</label>
+                <input type="text" id="settingUpiId" placeholder="9056676842@fam" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm" />
+              </div>
+
+              <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+                <p class="text-xs font-extrabold text-slate-800">FreeDomain.one (DNSExit) Automatic DNS API</p>
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-600 mb-1">FreeDomain.one API Key (Found in DNS API Document)</label>
+                  <input type="password" id="settingFdApiKey" placeholder="Paste your FreeDomain.one / DNSExit API Key" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm font-mono bg-white" />
+                </div>
+              </div>
+
+              <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+                <p class="text-xs font-extrabold text-slate-800">Optional: Cloudflare API (For .eu.org / .dpdns.org domains)</p>
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-600 mb-1">Cloudflare Zone ID</label>
+                  <input type="text" id="settingCfZone" placeholder="e.g. 8a9b0c1d2e3f4g5h..." class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm font-mono bg-white" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-600 mb-1">Cloudflare API Token</label>
+                  <input type="password" id="settingCfToken" placeholder="Bearer token with Zone.DNS Edit permission" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm font-mono bg-white" />
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Custom Owner Logo Image URL (Shown only to armanjotffg@gmail.com)</label>
+                <input type="text" id="settingLogoUrl" placeholder="Leave blank for default gold emblem or paste image URL" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm" />
+              </div>
+
+              <div class="flex flex-wrap gap-3">
+                <button type="submit" class="btn-gold px-6 py-2.5 rounded-xl text-sm font-bold cursor-pointer">Save All Settings</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- User Login / Sign-Up Modal -->
+  <div id="authModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/40 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-2xl border border-amber-200/70 space-y-5 relative">
+      <button onclick="closeAuthModal()" class="absolute top-5 right-5 p-2 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500">
+        <i data-lucide="x" class="w-4 h-4"></i>
+      </button>
+
+      <div class="text-center space-y-1">
+        <span class="inline-block px-3 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200 text-xs font-extrabold uppercase">zixuDNS Account</span>
+        <h3 class="font-display font-extrabold text-xl text-slate-900 pt-1">Sign In or Create Account</h3>
+        <p class="text-xs text-slate-500">Log in to save and manage your custom subdomains.</p>
+      </div>
+
+      <form id="userAuthForm" class="space-y-3.5">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Email Address</label>
+          <input
+            type="email"
+            id="authEmailInput"
+            placeholder="you@gmail.com"
+            required
+            class="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-amber-400"
+          />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Password</label>
+          <input
+            type="password"
+            id="authPasswordInput"
+            placeholder="••••••••"
+            required
+            minlength="4"
+            class="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-amber-400"
+          />
+        </div>
+        <button type="submit" class="btn-gold w-full py-3.5 rounded-xl font-bold text-sm shadow-md cursor-pointer">
+          Continue to zixuDNS
+        </button>
+      </form>
+
+      <div id="loggedInActionsBox" class="hidden pt-2 border-t border-slate-100 flex items-center justify-between">
+        <span class="text-xs text-slate-500">Currently signed in</span>
+        <button type="button" onclick="logoutUser()" class="text-xs font-bold text-rose-600 hover:underline">Sign Out</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- UPI Payment Modal (For Medium & VIP Subdomains) -->
+  <div id="upiModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/40 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-2xl border border-amber-200/70 space-y-5 relative">
+      <button onclick="closeUpiModal()" class="absolute top-5 right-5 p-2 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500">
+        <i data-lucide="x" class="w-4 h-4"></i>
+      </button>
+
+      <div class="text-center space-y-1">
+        <span id="modalTierBadge" class="inline-block px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-extrabold uppercase">VIP TIER</span>
+        <h3 class="font-display font-extrabold text-xl text-slate-900 pt-1">Complete UPI Payment</h3>
+        <p id="modalDomainDisplay" class="text-sm font-bold text-amber-600">ff.vip1.linkpc.net</p>
+      </div>
+
+      <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 flex flex-col items-center text-center space-y-3">
+        <div class="w-40 h-40 bg-white p-2.5 rounded-2xl border border-slate-200 shadow-2xs flex items-center justify-center">
+          <svg viewBox="0 0 100 100" class="w-full h-full text-slate-900">
+            <rect x="10" y="10" width="25" height="25" fill="none" stroke="currentColor" stroke-width="5"/>
+            <rect x="17" y="17" width="11" height="11" fill="currentColor"/>
+            <rect x="65" y="10" width="25" height="25" fill="none" stroke="currentColor" stroke-width="5"/>
+            <rect x="72" y="17" width="11" height="11" fill="currentColor"/>
+            <rect x="10" y="65" width="25" height="25" fill="none" stroke="currentColor" stroke-width="5"/>
+            <rect x="17" y="72" width="11" height="11" fill="currentColor"/>
+            <path d="M45 12h10v10H45zM45 30h10v20H45zM12 45h20v10H12zM65 45h25v10H65zM45 65h15v25H45zM70 70h20v20H70z" fill="currentColor"/>
+          </svg>
+        </div>
+        <div>
+          <p class="text-xs text-slate-500">Pay Exact Amount: <strong id="modalPriceDisplay" class="text-slate-900 text-base">₹150</strong></p>
+          <div class="flex items-center justify-center gap-2 mt-1">
+            <code id="modalUpiIdDisplay" class="text-xs font-bold bg-white px-2.5 py-1 rounded-lg border border-slate-200 text-slate-800">9056676842@fam</code>
+            <button type="button" onclick="copyUpiId()" class="text-xs font-bold text-amber-600 hover:underline">Copy</button>
+          </div>
+        </div>
+      </div>
+
+      <form id="upiConfirmForm" class="space-y-3">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">12-Digit UPI Transaction ID / UTR Number</label>
+          <input
+            type="text"
+            id="utrInput"
+            placeholder="e.g. 432198765432"
+            required
+            minlength="6"
+            class="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm font-mono font-semibold focus:outline-none focus:ring-2 focus:ring-amber-400"
+          />
+        </div>
+        <button type="submit" class="btn-gold w-full py-3.5 rounded-xl font-bold text-sm shadow-md">
+          Submit Order for Activation
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Admin Passcode Modal -->
+  <div id="adminGateModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/40 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-display font-extrabold text-lg text-slate-900">Owner Admin Access</h3>
+        <button onclick="closeAdminGate()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <p class="text-xs text-slate-500">Enter your secret owner passcode to manage domains, prices, and user orders.</p>
+      <form id="adminPasscodeForm" class="space-y-3">
+        <input
+          type="password"
+          id="adminPasscodeInput"
+          placeholder="Enter secret code..."
+          required
+          class="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-amber-400"
+        />
+        <button type="submit" class="w-full py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm transition">
+          Unlock Admin Panel
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Edit Root Domain Price & Rules Modal (Admin) -->
+  <div id="editPriceModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/40 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-display font-extrabold text-lg text-slate-900">Edit Domain Price & Rules</h3>
+        <button onclick="closeEditPriceModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <p id="editPriceDomainLabel" class="text-xs font-extrabold text-amber-600"></p>
+      <form id="editPriceForm" class="space-y-3">
+        <input type="hidden" id="editPriceExtId" />
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Tier Label</label>
+          <select id="editPriceTier" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold bg-white">
+            <option value="Free">Free Tier</option>
+            <option value="Medium">Medium Tier</option>
+            <option value="VIP">VIP Tier</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Price (₹ INR — set 0 for Free)</label>
+          <input type="number" id="editPriceAmount" min="0" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-bold" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Minimum Subdomain Characters</label>
+          <input type="number" id="editPriceMinLen" min="1" max="15" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-bold" />
+        </div>
+        <button type="submit" class="btn-gold w-full py-3 rounded-xl font-bold text-sm cursor-pointer">Update Price & Rules</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Edit DNS Record Modal -->
+  <div id="editDnsModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/40 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-display font-extrabold text-lg text-slate-900">Edit DNS Target</h3>
+        <button onclick="closeEditDnsModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <p id="editDnsDomainTitle" class="text-xs font-bold text-amber-600"></p>
+      <form id="editDnsForm" class="space-y-3">
+        <input type="hidden" id="editDnsId" />
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Record Type</label>
+          <select id="editDnsType" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold bg-white">
+            <option value="CNAME">CNAME (e.g. mysite.netlify.app)</option>
+            <option value="A">A Record (IPv4 Address)</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Target Value</label>
+          <input type="text" id="editDnsTarget" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-mono" />
+        </div>
+        <button type="submit" class="btn-gold w-full py-3 rounded-xl font-bold text-sm">Save DNS Changes</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Application Logic (IndexedDB + UI + Glitter Canvas + DNS APIs) -->
+  <script>
+    // ==========================================
+    // 1. SUBTLE FLOATING GOLD GLITTER PARTICLES
+    // ==========================================
+    (function initGlitter() {
+      const canvas = document.getElementById('glitterCanvas');
+      const ctx = canvas.getContext('2d');
+      let width, height, particles = [];
+
+      function resize() {
+        width = canvas.width = window.innerWidth;
+        height = canvas.height = window.innerHeight;
+      }
+      window.addEventListener('resize', resize);
+      resize();
+
+      const particleCount = Math.min(48, Math.floor((width * height) / 26000));
+      for (let i = 0; i < particleCount; i++) {
+        particles.push({
+          x: Math.random() * width,
+          y: Math.random() * height,
+          r: Math.random() * 2.2 + 0.8,
+          vx: (Math.random() - 0.5) * 0.25,
+          vy: -Math.random() * 0.35 - 0.1,
+          alpha: Math.random() * 0.55 + 0.15,
+          pulse: Math.random() * Math.PI * 2
+        });
+      }
+
+      function animate() {
+        ctx.clearRect(0, 0, width, height);
+        particles.forEach(p => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.pulse += 0.03;
+
+          if (p.y < -10) { p.y = height + 10; p.x = Math.random() * width; }
+          if (p.x < -10) p.x = width + 10;
+          if (p.x > width + 10) p.x = -10;
+
+          const currentAlpha = p.alpha * (0.65 + 0.35 * Math.sin(p.pulse));
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(245, 179, 26, ${currentAlpha.toFixed(3)})`;
+          ctx.fill();
+        });
+        requestAnimationFrame(animate);
+      }
+      animate();
+    })();
+
+    // ==========================================
+    // 2. INDEXEDDB STORAGE LAYER
+    // ==========================================
+    const DB_NAME = 'ZixuDNS_DB_V4';
+    const DB_VERSION = 1;
+    let db = null;
+
+    const OWNER_EMAIL = 'armanjotffg@gmail.com';
+    const RESERVED_WORDS = ['admin', 'root', 'www', 'mail', 'ns1', 'ns2', 'cpanel', 'webmail', 'support', 'api', 'billing'];
+
+    const DEFAULT_EXTENSIONS = [
+      { id: 'ext_free', domain: '.free1.work.gd', tier: 'Free', price: 0, minLen: 5, zoneId: '', active: true, desc: 'Ideal for students, personal blogs & testing projects.' },
+      { id: 'ext_med', domain: '.zixu.run.place', tier: 'Medium', price: 50, minLen: 4, zoneId: '', active: true, desc: 'Clean 4+ letter brandable subdomains for creators.' },
+      { id: 'ext_vip', domain: '.vip1.linkpc.net', tier: 'VIP', price: 150, minLen: 2, zoneId: '', active: true, desc: 'Ultra-short 2–3 character VIP names with priority support.' }
+    ];
+
+    const DEFAULT_SUBDOMAINS = [
+      {
+        id: 'sub_demo_1',
+        ownerEmail: 'demo@zixudns.io',
+        name: 'zixuplazz',
+        extension: '.zixu.run.place',
+        fullDomain: 'zixuplazz.zixu.run.place',
+        tier: 'Medium',
+        price: 50,
+        recordType: 'CNAME',
+        target: 'zixuplazz.netlify.app',
+        status: 'Active',
+        utr: 'DEMO49201928',
+        createdAt: new Date().toISOString()
+      }
+    ];
+
+    const DEFAULT_SETTINGS = {
+      id: 'main_settings',
+      upiId: '9056676842@fam',
+      logoUrl: '',
+      fdApiKey: '',
+      cfZoneId: '',
+      cfApiToken: '',
+      autoApprovePaid: false
+    };
+
+    function openDatabase() {
+      return new Promise((resolve, reject) => {
+        const request = indexedDB.open(DB_NAME, DB_VERSION);
+        request.onupgradeneeded = (e) => {
+          const database = e.target.result;
+          if (!database.objectStoreNames.contains('extensions')) {
+            database.createObjectStore('extensions', { keyPath: 'id' });
+          }
+          if (!database.objectStoreNames.contains('subdomains')) {
+            database.createObjectStore('subdomains', { keyPath: 'id' });
+          }
+          if (!database.objectStoreNames.contains('settings')) {
+            database.createObjectStore('settings', { keyPath: 'id' });
+          }
+        };
+        request.onsuccess = async (e) => {
+          db = e.target.result;
+          await seedInitialData();
+          resolve(db);
+        };
+        request.onerror = (e) => reject(e.target.error);
+      });
+    }
+
+    function dbGetAll(storeName) {
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(storeName, 'readonly');
+        const store = tx.objectStore(storeName);
+        const req = store.getAll();
+        req.onsuccess = () => resolve(req.result || []);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    function dbPut(storeName, item) {
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(storeName, 'readwrite');
+        const store = tx.objectStore(storeName);
+        const req = store.put(item);
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    function dbDelete(storeName, id) {
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(storeName, 'readwrite');
+        const store = tx.objectStore(storeName);
+        const req = store.delete(id);
+        req.onsuccess = () => resolve();
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function seedInitialData() {
+      const existingExt = await dbGetAll('extensions');
+      if (existingExt.length === 0) {
+        for (const ext of DEFAULT_EXTENSIONS) await dbPut('extensions', ext);
+      }
+      const existingSubs = await dbGetAll('subdomains');
+      if (existingSubs.length === 0) {
+        for (const sub of DEFAULT_SUBDOMAINS) await dbPut('subdomains', sub);
+      }
+      const existingSettings = await dbGetAll('settings');
+      if (existingSettings.length === 0) {
+        await dbPut('settings', DEFAULT_SETTINGS);
+      }
+    }
+
+    // ==========================================
+    // 3. UI HELPERS, STRICT OWNER AUTH & NAVIGATION
+    // ==========================================
+    let isAdminAuthenticated = false;
+    let pendingOrderDraft = null;
+    let currentUser = JSON.parse(localStorage.getItem('zixudns_user') || 'null');
+
+    function isOwnerLoggedIn() {
+      return !!(currentUser && currentUser.email && currentUser.email.toLowerCase() === OWNER_EMAIL);
+    }
+
+    function updateAuthUI() {
+      const emailEl = document.getElementById('sidebarUserEmail');
+      const roleEl = document.getElementById('sidebarUserRole');
+      const sideBtn = document.getElementById('sidebarAuthBtn');
+      const mobBtn = document.getElementById('mobileAuthBtn');
+      const logoutBox = document.getElementById('loggedInActionsBox');
+      const adminSidebarBtn = document.getElementById('ownerAdminSidebarBtn');
+
+      if (currentUser && currentUser.email) {
+        emailEl.textContent = currentUser.email;
+        const isOwner = isOwnerLoggedIn();
+        roleEl.textContent = isOwner ? 'Verified Owner Account' : 'Member Account';
+        sideBtn.textContent = 'Switch';
+        mobBtn.textContent = currentUser.email.split('@')[0];
+        logoutBox.classList.remove('hidden');
+
+        // Strictly show Owner Admin Panel button ONLY for armanjotffg@gmail.com
+        if (isOwner) {
+          adminSidebarBtn.classList.remove('hidden');
+        } else {
+          adminSidebarBtn.classList.add('hidden');
+          isAdminAuthenticated = false;
+        }
+      } else {
+        emailEl.textContent = 'Guest User';
+        roleEl.textContent = 'Sign in to manage domains';
+        sideBtn.textContent = 'Login';
+        mobBtn.textContent = 'Login';
+        logoutBox.classList.add('hidden');
+        adminSidebarBtn.classList.add('hidden');
+        isAdminAuthenticated = false;
+      }
+    }
+
+    function openAuthModal() {
+      const modal = document.getElementById('authModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      if (currentUser) {
+        document.getElementById('authEmailInput').value = currentUser.email;
+      }
+    }
+
+    function closeAuthModal() {
+      const modal = document.getElementById('authModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    document.getElementById('userAuthForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const email = document.getElementById('authEmailInput').value.trim().toLowerCase();
+      if (!email) return;
+
+      currentUser = { email, loggedInAt: new Date().toISOString() };
+      localStorage.setItem('zixudns_user', JSON.stringify(currentUser));
+      updateAuthUI();
+      closeAuthModal();
+      showToast(`Signed in as ${email}`, 'success');
+      refreshAllViews();
+    });
+
+    function logoutUser() {
+      currentUser = null;
+      localStorage.removeItem('zixudns_user');
+      isAdminAuthenticated = false;
+      updateAuthUI();
+      closeAuthModal();
+      navigateTo('home');
+      showToast('Signed out successfully.', 'info');
+    }
+
+    function extractCleanTarget(rawInput) {
+      let cleaned = rawInput.trim();
+      cleaned = cleaned.replace(/^https?:\/\//i, '');
+      cleaned = cleaned.replace(/\/+$/, '');
+      return cleaned;
+    }
+
+    // ==========================================
+    // AUTOMATIC DNS PROVISIONING (FreeDomain.one + Cloudflare)
+    // ==========================================
+    async function syncSubdomainToDNS(subObj) {
+      const settings = (await dbGetAll('settings'))[0] || DEFAULT_SETTINGS;
+      const rootDomain = subObj.extension.replace(/^\./, '');
+      const dnsType = subObj.recordType === 'A' ? 'A' : 'CNAME';
+      const dnsContent = extractCleanTarget(subObj.target).split('/')[0];
+
+      // 1. FreeDomain.one (DNSExit) Direct API Integration
+      if (settings.fdApiKey && settings.fdApiKey.trim()) {
+        try {
+          const res = await fetch('https://api.dnsexit.com/dns/', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'apikey': settings.fdApiKey.trim()
+            },
+            body: JSON.stringify({
+              domain: rootDomain,
+              add: {
+                type: dnsType,
+                name: subObj.name,
+                content: dnsContent,
+                ttl: 300
+              }
+            })
+          });
+          const data = await res.json();
+          if (data && (data.code === 0 || data.success)) {
+            subObj.dnsSynced = true;
+            return { synced: true, provider: 'FreeDomain.one' };
+          }
+        } catch (err) {
+          // Fallback to local save if browser CORS blocks direct API call
+        }
+      }
+
+      // 2. Optional Cloudflare API Integration
+      const extensions = await dbGetAll('extensions');
+      const extObj = extensions.find(e => e.domain === subObj.extension);
+      const zoneId = (extObj && extObj.zoneId) ? extObj.zoneId.trim() : (settings.cfZoneId || '').trim();
+      const apiToken = (settings.cfApiToken || '').trim();
+
+      if (zoneId && apiToken) {
+        try {
+          const endpoint = subObj.cfRecordId
+            ? `https://api.cloudflare.com/client/v4/zones/${zoneId}/dns_records/${subObj.cfRecordId}`
+            : `https://api.cloudflare.com/client/v4/zones/${zoneId}/dns_records`;
+
+          const res = await fetch(endpoint, {
+            method: subObj.cfRecordId ? 'PUT' : 'POST',
+            headers: {
+              'Authorization': `Bearer ${apiToken}`,
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+              type: dnsType,
+              name: subObj.fullDomain,
+              content: dnsContent,
+              ttl: 1,
+              proxied: false
+            })
+          });
+
+          const data = await res.json();
+          if (data.success && data.result) {
+            subObj.cfRecordId = data.result.id;
+            subObj.dnsSynced = true;
+            return { synced: true, provider: 'Cloudflare' };
+          }
+        } catch (err) {
+          // Ignore network error
+        }
+      }
+
+      return { synced: false };
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      const colors = {
+        success: 'bg-slate-900 text-white border-amber-400/50',
+        error: 'bg-rose-600 text-white border-rose-400',
+        info: 'bg-amber-500 text-white border-amber-300'
+      };
+      toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-2xl shadow-xl border text-xs sm:text-sm font-semibold transition-all duration-300 transform translate-y-2 opacity-0 ${colors[type] || colors.success}`;
+      toast.innerHTML = `<span class="flex-1">${message}</span>`;
+      container.appendChild(toast);
+
+      requestAnimationFrame(() => {
+        toast.classList.remove('translate-y-2', 'opacity-0');
+      });
+
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => toast.remove(), 300);
+      }, 3400);
+    }
+
+    function navigateTo(sectionId) {
+      if (sectionId === 'admin') {
+        if (!isOwnerLoggedIn()) {
+          showToast('Unauthorized access.', 'error');
+          return;
+        }
+        if (!isAdminAuthenticated) {
+          openAdminGate();
+          return;
+        }
+      }
+
+      document.querySelectorAll('main > section').forEach(sec => sec.classList.add('hidden'));
+      const target = document.getElementById(`section-${sectionId}`);
+      if (target) target.classList.remove('hidden');
+
+      document.querySelectorAll('.nav-item').forEach(btn => {
+        if (btn.dataset.nav === sectionId) {
+          btn.className = 'nav-item w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition-all bg-amber-50 text-amber-800 border border-amber-200/70';
+        } else {
+          btn.className = 'nav-item w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-all';
+        }
+      });
+
+      closeMobileSidebar();
+      refreshAllViews();
+    }
+
+    // Mobile Sidebar Controls
+    const sidebar = document.getElementById('sidebar');
+    const sidebarBackdrop = document.getElementById('sidebarBackdrop');
+    document.getElementById('mobileMenuBtn').addEventListener('click', () => {
+      sidebar.classList.remove('-translate-x-full');
+      sidebarBackdrop.classList.remove('hidden');
+    });
+    function closeMobileSidebar() {
+      sidebar.classList.add('-translate-x-full');
+      sidebarBackdrop.classList.add('hidden');
+    }
+    document.getElementById('closeSidebarBtn').addEventListener('click', closeMobileSidebar);
+    sidebarBackdrop.addEventListener('click', closeMobileSidebar);
+
+    // ==========================================
+    // 4. RENDER EXTENSIONS, PRICING & CHECKER
+    // ==========================================
+    async function renderExtensionsAndPricing() {
+      const extensions = (await dbGetAll('extensions')).filter(e => e.active);
+      const select = document.getElementById('extensionSelect');
+      const currentVal = select.value;
+
+      select.innerHTML = extensions.map(ext => `
+        <option value="${ext.id}">${ext.domain} (${ext.price === 0 ? 'Free' : '₹' + ext.price})</option>
+      `).join('');
+
+      if (currentVal && extensions.some(e => e.id === currentVal)) {
+        select.value = currentVal;
+      }
+      updateTierHint();
+
+      const grid = document.getElementById('pricingCardsGrid');
+      grid.innerHTML = extensions.map(ext => {
+        const isVip = ext.tier === 'VIP';
+        return `
+          <div class="glass-card rounded-3xl p-6 flex flex-col justify-between relative ${isVip ? 'ring-2 ring-amber-400 shadow-lg' : ''}">
+            ${isVip ? '<span class="absolute -top-3 right-5 px-3 py-0.5 rounded-full btn-gold text-[11px] font-extrabold uppercase shadow-xs">Most Popular</span>' : ''}
+            <div>
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-lg ${isVip ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-700'}">${ext.tier} Tier</span>
+                <span class="text-xs font-semibold text-slate-400">${ext.minLen}+ chars</span>
+              </div>
+              <h3 class="font-display font-extrabold text-xl text-slate-900 mt-4">${ext.domain}</h3>
+              <div class="mt-2 flex items-baseline gap-1">
+                <span class="text-3xl font-extrabold text-slate-900">${ext.price === 0 ? '₹0' : '₹' + ext.price}</span>
+                <span class="text-xs text-slate-400 font-medium">${ext.price === 0 ? '/ forever' : '/ one-time'}</span>
+              </div>
+              <p class="text-xs text-slate-500 mt-3 leading-relaxed">${ext.desc || 'Full CNAME & A-Record DNS management included.'}</p>
+              <ul class="mt-5 space-y-2.5 text-xs text-slate-600 font-medium">
+                <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-emerald-500"></i> Minimum ${ext.minLen} characters</li>
+                <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-emerald-500"></i> Free HTTPS Lock (SSL)</li>
+                <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-emerald-500"></i> Google Search Indexing Ready</li>
+              </ul>
+            </div>
+            <button onclick="selectTierAndSearch('${ext.id}')" class="mt-6 w-full py-3 rounded-xl font-bold text-xs ${isVip ? 'btn-gold' : 'bg-slate-900 hover:bg-slate-800 text-white'} transition cursor-pointer">
+              Register ${ext.domain}
+            </button>
+          </div>
+        `;
+      }).join('');
+      lucide.createIcons();
+    }
+
+    async function updateTierHint() {
+      const extensions = await dbGetAll('extensions');
+      const selected = extensions.find(e => e.id === document.getElementById('extensionSelect').value);
+      const hintBar = document.getElementById('tierHintBar');
+      if (!selected) return;
+      hintBar.innerHTML = `
+        <span><strong>${selected.tier} Tier:</strong> Requires at least <strong>${selected.minLen} characters</strong> (${selected.price === 0 ? 'Instant Free Activation' : '₹' + selected.price + ' via UPI'}).</span>
+        <span class="font-semibold text-amber-700">Free HTTPS + Google Search Ready</span>
+      `;
+    }
+
+    document.getElementById('extensionSelect').addEventListener('change', () => {
+      updateTierHint();
+      document.getElementById('availabilityResult').classList.add('hidden');
+    });
+
+    function selectTierAndSearch(extId) {
+      navigateTo('home');
+      document.getElementById('extensionSelect').value = extId;
+      updateTierHint();
+      document.getElementById('subdomainInput').focus();
+    }
+
+    // ==========================================
+    // 5. SUBDOMAIN AVAILABILITY CHECK & ORDER
+    // ==========================================
+    document.getElementById('checkDomainForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const rawName = document.getElementById('subdomainInput').value.trim().toLowerCase();
+      const cleanName = rawName.replace(/[^a-z0-9-]/g, '');
+      document.getElementById('subdomainInput').value = cleanName;
+
+      const extensions = await dbGetAll('extensions');
+      const ext = extensions.find(item => item.id === document.getElementById('extensionSelect').value);
+      const resultBox = document.getElementById('availabilityResult');
+
+      if (!ext) return;
+
+      if (!cleanName || cleanName.startsWith('-') || cleanName.endsWith('-')) {
+        showToast('Please enter a valid subdomain name (letters and numbers only).', 'error');
+        return;
+      }
+
+      if (cleanName.length < ext.minLen) {
+        resultBox.classList.remove('hidden');
+        resultBox.innerHTML = `
+          <div class="p-4 rounded-2xl bg-amber-50 border border-amber-200 flex items-start gap-3">
+            <i data-lucide="alert-triangle" class="w-5 h-5 text-amber-600 shrink-0 mt-0.5"></i>
+            <div>
+              <h4 class="font-bold text-sm text-amber-900">Minimum ${ext.minLen} characters required for ${ext.domain}</h4>
+              <p class="text-xs text-amber-800 mt-1">Short 2–3 letter names are reserved for our <strong>VIP Tier</strong>. Switch to a VIP extension or add more characters.</p>
+            </div>
+          </div>
+        `;
+        lucide.createIcons();
+        return;
+      }
+
+      if (RESERVED_WORDS.includes(cleanName)) {
+        resultBox.classList.remove('hidden');
+        resultBox.innerHTML = `
+          <div class="p-4 rounded-2xl bg-rose-50 border border-rose-200 flex items-center gap-3">
+            <i data-lucide="x-circle" class="w-5 h-5 text-rose-600 shrink-0"></i>
+            <p class="text-sm font-bold text-rose-800">"${cleanName}${ext.domain}" is a reserved system name and cannot be registered.</p>
+          </div>
+        `;
+        lucide.createIcons();
+        return;
+      }
+
+      const fullDomain = `${cleanName}${ext.domain}`;
+      const existingSubs = await dbGetAll('subdomains');
+      const isTaken = existingSubs.some(s => s.fullDomain.toLowerCase() === fullDomain);
+
+      resultBox.classList.remove('hidden');
+
+      if (isTaken) {
+        resultBox.innerHTML = `
+          <div class="p-4 rounded-2xl bg-rose-50 border border-rose-200 flex items-center gap-3">
+            <i data-lucide="x-circle" class="w-5 h-5 text-rose-600 shrink-0"></i>
+            <p class="text-sm font-bold text-rose-800">Sorry, "${fullDomain}" is already registered. Try another name!</p>
+          </div>
+        `;
+        lucide.createIcons();
+        return;
+      }
+
+      const pastedUrl = document.getElementById('sourceUrlInput').value.trim();
+      const autoCleanTarget = pastedUrl ? extractCleanTarget(pastedUrl) : '';
+      const hasPath = autoCleanTarget.includes('/');
+      const defaultRecordType = hasPath ? 'REDIRECT' : 'CNAME';
+
+      resultBox.innerHTML = `
+        <div class="space-y-4">
+          <div class="p-4 rounded-2xl bg-emerald-50/90 border border-emerald-200 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+              <i data-lucide="check-circle-2" class="w-5 h-5 text-emerald-600"></i>
+              <div>
+                <p class="text-sm font-extrabold text-emerald-950">${fullDomain} is Available!</p>
+                <p class="text-xs text-emerald-700">${ext.tier} Tier • ${ext.price === 0 ? 'Free Instant Activation' : '₹' + ext.price + ' One-Time'}</p>
+              </div>
+            </div>
+            <span class="px-3 py-1 rounded-full bg-emerald-600 text-white text-xs font-bold">${ext.price === 0 ? 'FREE' : '₹' + ext.price}</span>
+          </div>
+
+          <form id="claimSubdomainForm" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">DNS Record Type</label>
+              <select id="claimRecordType" class="w-full px-3.5 py-3 rounded-xl border border-slate-200 text-sm font-semibold bg-white">
+                <option value="CNAME" ${defaultRecordType === 'CNAME' ? 'selected' : ''}>CNAME (Netlify / Vercel)</option>
+                <option value="REDIRECT" ${defaultRecordType === 'REDIRECT' ? 'selected' : ''}>URL Redirect (Any Link)</option>
+                <option value="A">A Record (IP Address)</option>
+              </select>
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">Target Website URL or IP</label>
+              <input
+                type="text"
+                id="claimTargetInput"
+                value="${autoCleanTarget}"
+                placeholder="mysite.netlify.app or 76.76.21.21"
+                required
+                class="w-full px-3.5 py-3 rounded-xl border border-slate-200 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-amber-400"
+              />
+            </div>
+            <div class="sm:col-span-3 pt-1">
+              <button type="submit" class="btn-gold w-full py-3.5 rounded-xl font-bold text-sm shadow-sm cursor-pointer">
+                ${ext.price === 0 ? 'Activate Subdomain Now (₹0)' : `Proceed to UPI Payment (₹${ext.price})`}
+              </button>
+            </div>
+          </form>
+        </div>
+      `;
+      lucide.createIcons();
+
+      document.getElementById('claimSubdomainForm').addEventListener('submit', async (ev) => {
+        ev.preventDefault();
+        if (!currentUser || !currentUser.email) {
+          showToast('Please log in first to claim your subdomain.', 'info');
+          openAuthModal();
+          return;
+        }
+
+        const recordType = document.getElementById('claimRecordType').value;
+        const rawTarget = document.getElementById('claimTargetInput').value.trim();
+        const target = recordType === 'REDIRECT' ? rawTarget : extractCleanTarget(rawTarget);
+
+        if (!target) {
+          showToast('Please enter a valid target URL or IP address.', 'error');
+          return;
+        }
+
+        const newSubObj = {
+          id: 'sub_' + Date.now(),
+          ownerEmail: currentUser.email,
+          name: cleanName,
+          extension: ext.domain,
+          fullDomain: fullDomain,
+          tier: ext.tier,
+          price: ext.price,
+          recordType,
+          target,
+          status: ext.price === 0 ? 'Active' : 'Pending Approval',
+          utr: ext.price === 0 ? 'FREE-TIER' : '',
+          createdAt: new Date().toISOString()
+        };
+
+        if (ext.price === 0) {
+          const dnsRes = await syncSubdomainToDNS(newSubObj);
+          await dbPut('subdomains', newSubObj);
+          document.getElementById('subdomainInput').value = '';
+          document.getElementById('sourceUrlInput').value = '';
+          resultBox.classList.add('hidden');
+          showToast(dnsRes.synced ? `${fullDomain} is LIVE via ${dnsRes.provider}!` : `${fullDomain} activated!`, 'success');
+          navigateTo('mydomains');
+        } else {
+          pendingOrderDraft = newSubObj;
+          openUpiModal(newSubObj);
+        }
+      });
+    });
+
+    // ==========================================
+    // 6. UPI PAYMENT MODAL FLOW
+    // ==========================================
+    async function openUpiModal(order) {
+      const settingsList = await dbGetAll('settings');
+      const settings = settingsList[0] || DEFAULT_SETTINGS;
+
+      document.getElementById('modalTierBadge').textContent = `${order.tier} TIER`;
+      document.getElementById('modalDomainDisplay').textContent = order.fullDomain;
+      document.getElementById('modalPriceDisplay').textContent = `₹${order.price}`;
+      document.getElementById('modalUpiIdDisplay').textContent = settings.upiId || '9056676842@fam';
+      document.getElementById('utrInput').value = '';
+
+      const modal = document.getElementById('upiModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeUpiModal() {
+      const modal = document.getElementById('upiModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function copyUpiId() {
+      const upiText = document.getElementById('modalUpiIdDisplay').textContent;
+      const tempInput = document.createElement('input');
+      tempInput.value = upiText;
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      document.execCommand('copy');
+      document.body.removeChild(tempInput);
+      showToast('UPI ID copied to clipboard!', 'info');
+    }
+
+    document.getElementById('upiConfirmForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!pendingOrderDraft) return;
+      const utr = document.getElementById('utrInput').value.trim();
+      const settings = (await dbGetAll('settings'))[0] || DEFAULT_SETTINGS;
+      pendingOrderDraft.utr = utr;
+
+      if (settings.autoApprovePaid) {
+        pendingOrderDraft.status = 'Active';
+        const dnsRes = await syncSubdomainToDNS(pendingOrderDraft);
+        await dbPut('subdomains', pendingOrderDraft);
+        pendingOrderDraft = null;
+        closeUpiModal();
+        document.getElementById('subdomainInput').value = '';
+        document.getElementById('availabilityResult').classList.add('hidden');
+        showToast(dnsRes.synced ? `Auto-approved & pushed to ${dnsRes.provider}!` : 'Auto-approved & activated!', 'success');
+        navigateTo('mydomains');
+        return;
+      }
+
+      pendingOrderDraft.status = 'Pending Approval';
+      await dbPut('subdomains', pendingOrderDraft);
+      pendingOrderDraft = null;
+      closeUpiModal();
+      document.getElementById('subdomainInput').value = '';
+      document.getElementById('availabilityResult').classList.add('hidden');
+      showToast('Order submitted! Owner will verify UTR and activate shortly.', 'success');
+      navigateTo('mydomains');
+    });
+
+    // ==========================================
+    // 7. MY DOMAINS DASHBOARD & DNS EDITING
+    // ==========================================
+    async function renderMyDomains() {
+      const allSubdomains = await dbGetAll('subdomains');
+      const subdomains = currentUser
+        ? allSubdomains.filter(s => s.ownerEmail === currentUser.email || isOwnerLoggedIn())
+        : allSubdomains;
+      document.getElementById('myDomainsBadge').textContent = subdomains.length;
+
+      const list = document.getElementById('myDomainsList');
+      if (subdomains.length === 0) {
+        list.innerHTML = `
+          <div class="glass-card rounded-3xl p-10 text-center space-y-3">
+            <div class="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center mx-auto">
+              <i data-lucide="globe" class="w-6 h-6"></i>
+            </div>
+            <h3 class="font-bold text-slate-900">No Subdomains Yet</h3>
+            <p class="text-xs text-slate-500 max-w-sm mx-auto">Register your first free or VIP subdomain to see it listed here.</p>
+          </div>
+        `;
+        lucide.createIcons();
+        return;
+      }
+
+      list.innerHTML = subdomains.slice().reverse().map(sub => {
+        const isActive = sub.status === 'Active';
+        const statusBadge = isActive
+          ? `<span class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold">Active</span>`
+          : `<span class="px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 border border-amber-200 text-xs font-bold">${sub.status}</span>`;
+
+        return `
+          <div class="glass-card rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="space-y-1.5">
+              <div class="flex flex-wrap items-center gap-2">
+                <h3 class="font-display font-extrabold text-base sm:text-lg text-slate-900">${sub.fullDomain}</h3>
+                ${statusBadge}
+                <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-600">${sub.tier} (${sub.price === 0 ? 'Free' : '₹' + sub.price})</span>
+              </div>
+              <div class="flex flex-wrap items-center gap-3 text-xs text-slate-500">
+                <span><strong>${sub.recordType}:</strong> <code class="bg-slate-100 px-1.5 py-0.5 rounded text-slate-800">${sub.target}</code></span>
+                ${sub.utr && sub.utr !== 'FREE-TIER' ? `<span>Note/UTR: <code class="text-slate-700">${sub.utr}</code></span>` : ''}
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2 self-start sm:self-center">
+              <button onclick="openEditDnsModal('${sub.id}')" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition cursor-pointer">
+                Edit DNS
+              </button>
+              <button onclick="deleteSubdomain('${sub.id}')" class="p-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 transition cursor-pointer" title="Delete Subdomain">
+                <i data-lucide="trash-2" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+      lucide.createIcons();
+    }
+
+    async function openEditDnsModal(id) {
+      const subdomains = await dbGetAll('subdomains');
+      const sub = subdomains.find(s => s.id === id);
+      if (!sub) return;
+
+      document.getElementById('editDnsId').value = sub.id;
+      document.getElementById('editDnsDomainTitle').textContent = sub.fullDomain;
+      document.getElementById('editDnsType').value = sub.recordType;
+      document.getElementById('editDnsTarget').value = sub.target;
+
+      const modal = document.getElementById('editDnsModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeEditDnsModal() {
+      const modal = document.getElementById('editDnsModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    document.getElementById('editDnsForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const id = document.getElementById('editDnsId').value;
+      const subdomains = await dbGetAll('subdomains');
+      const sub = subdomains.find(s => s.id === id);
+      if (!sub) return;
+
+      sub.recordType = document.getElementById('editDnsType').value;
+      sub.target = document.getElementById('editDnsTarget').value.trim();
+
+      if (sub.status === 'Active') {
+        await syncSubdomainToDNS(sub);
+      }
+
+      await dbPut('subdomains', sub);
+      closeEditDnsModal();
+      showToast('DNS record updated & synced!', 'success');
+      refreshAllViews();
+    });
+
+    async function deleteSubdomain(id) {
+      await dbDelete('subdomains', id);
+      showToast('Subdomain deleted.', 'info');
+      refreshAllViews();
+    }
+
+    // ==========================================
+    // 8. SECRET OWNER ADMIN PANEL ("Arman#123" + armanjotffg@gmail.com ONLY)
+    // ==========================================
+    function openAdminGate() {
+      if (!isOwnerLoggedIn()) {
+        showToast('Access restricted to owner account.', 'error');
+        return;
+      }
+      if (isAdminAuthenticated) {
+        navigateTo('admin');
+        return;
+      }
+      const modal = document.getElementById('adminGateModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      document.getElementById('adminPasscodeInput').value = '';
+      document.getElementById('adminPasscodeInput').focus();
+    }
+
+    function closeAdminGate() {
+      const modal = document.getElementById('adminGateModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    document.getElementById('adminPasscodeForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!isOwnerLoggedIn()) return;
+      const code = document.getElementById('adminPasscodeInput').value.trim();
+      if (code === 'Arman#123') {
+        isAdminAuthenticated = true;
+        document.getElementById('adminStatusDot').className = 'w-2 h-2 rounded-full bg-emerald-500';
+        closeAdminGate();
+        showToast('Welcome back, Owner!', 'success');
+        navigateTo('admin');
+      } else {
+        showToast('Invalid owner passcode!', 'error');
+      }
+    });
+
+    function logoutAdmin() {
+      isAdminAuthenticated = false;
+      document.getElementById('adminStatusDot').className = 'w-2 h-2 rounded-full bg-amber-500';
+      navigateTo('home');
+      showToast('Admin panel locked.', 'info');
+    }
+
+    function switchAdminTab(tabName) {
+      document.querySelectorAll('[id^="admintab-"]').forEach(el => el.classList.add('hidden'));
+      document.getElementById(`admintab-${tabName}`).classList.remove('hidden');
+
+      document.querySelectorAll('.admin-tab').forEach(btn => {
+        if (btn.dataset.admintab === tabName) {
+          btn.className = 'admin-tab px-4 py-2 rounded-xl text-xs font-bold bg-slate-900 text-white';
+        } else {
+          btn.className = 'admin-tab px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200';
+        }
+      });
+    }
+
+    async function renderAdminPanel() {
+      if (!isOwnerLoggedIn() || !isAdminAuthenticated) return;
+
+      const subdomains = await dbGetAll('subdomains');
+      const extensions = await dbGetAll('extensions');
+      const settings = (await dbGetAll('settings'))[0] || DEFAULT_SETTINGS;
+
+      // Enforce Exclusive Owner Logo Visibility (ONLY for armanjotffg@gmail.com)
+      const logoBox = document.getElementById('ownerExclusiveLogoBox');
+      const logoGraphic = document.getElementById('ownerLogoGraphic');
+      logoBox.classList.remove('hidden');
+      if (settings.logoUrl) {
+        logoGraphic.innerHTML = `<img src="${settings.logoUrl}" alt="zixuDNS Owner Logo" class="w-full h-full object-cover" onerror="this.style.display='none'" />`;
+      } else {
+        logoGraphic.innerHTML = `
+          <svg viewBox="0 0 64 64" class="w-9 h-9 text-white" fill="none">
+            <path d="M14 20H50L22 44H50" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="50" cy="20" r="4" fill="#fffdf5"/>
+            <circle cx="14" cy="44" r="4" fill="#fffdf5"/>
+          </svg>
+        `;
+      }
+
+      // Populate Gift Form Extension Dropdown
+      const giftSelect = document.getElementById('giftExtSelect');
+      giftSelect.innerHTML = extensions.map(ext => `
+        <option value="${ext.id}">${ext.domain} (${ext.tier} — Normal ₹${ext.price})</option>
+      `).join('');
+
+      // 1. Orders List
+      const pendingOrders = subdomains.filter(s => s.status === 'Pending Approval');
+      document.getElementById('pendingOrdersCount').textContent = pendingOrders.length;
+
+      const ordersContainer = document.getElementById('adminOrdersList');
+      if (pendingOrders.length === 0) {
+        ordersContainer.innerHTML = `<div class="glass-card rounded-2xl p-6 text-center text-xs text-slate-500">No pending VIP or Medium UPI orders right now.</div>`;
+      } else {
+        ordersContainer.innerHTML = pendingOrders.map(order => `
+          <div class="glass-card rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-l-4 border-l-amber-500">
+            <div class="space-y-1">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="font-extrabold text-slate-900">${order.fullDomain}</span>
+                <span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 text-xs font-bold">₹${order.price} (${order.tier})</span>
+                <span class="px-2 py-0.5 rounded bg-blue-50 text-blue-700 text-xs font-semibold">Buyer: ${order.ownerEmail || 'Guest'}</span>
+              </div>
+              <p class="text-xs text-slate-600">UTR Number: <strong class="font-mono text-slate-900">${order.utr}</strong> • Target: <code class="bg-slate-100 px-1 rounded">${order.recordType}: ${order.target}</code></p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button onclick="approveOrder('${order.id}')" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer">Approve & Activate</button>
+              <button onclick="rejectOrder('${order.id}')" class="px-4 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold cursor-pointer">Reject</button>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      // 2. Root Extensions & Editable Prices List
+      const extContainer = document.getElementById('adminExtensionsList');
+      extContainer.innerHTML = extensions.map(ext => `
+        <div class="glass-card rounded-2xl p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="font-extrabold text-slate-900 text-base">${ext.domain}</span>
+            <span class="text-xs font-bold px-2 py-0.5 rounded ${ext.active ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-200 text-slate-600'}">${ext.active ? 'Active' : 'Disabled'}</span>
+          </div>
+          <p class="text-xs text-slate-600">Tier: <strong>${ext.tier}</strong> • Price: <strong class="text-amber-700 text-sm">₹${ext.price}</strong> • Min: <strong>${ext.minLen} chars</strong></p>
+          <div class="flex flex-wrap items-center gap-2 pt-1">
+            <button onclick="openEditPriceModal('${ext.id}')" class="px-3 py-1.5 rounded-lg bg-amber-100 hover:bg-amber-200 text-xs font-bold text-amber-900 cursor-pointer">
+              Edit Price
+            </button>
+            <button onclick="toggleExtension('${ext.id}')" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700 cursor-pointer">
+              ${ext.active ? 'Disable' : 'Enable'}
+            </button>
+            <button onclick="deleteExtension('${ext.id}')" class="px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-xs font-bold text-rose-600 cursor-pointer">
+              Remove
+            </button>
+          </div>
+        </div>
+      `).join('');
+
+      // 3. User Activity & All Registered Subdomains Log
+      document.getElementById('totalUsersDomainsCount').textContent = subdomains.length;
+      const searchFilter = (document.getElementById('adminActivitySearch')?.value || '').trim().toLowerCase();
+      const filteredSubs = subdomains.slice().reverse().filter(sub =>
+        !searchFilter ||
+        sub.fullDomain.toLowerCase().includes(searchFilter) ||
+        (sub.ownerEmail || '').toLowerCase().includes(searchFilter) ||
+        (sub.target || '').toLowerCase().includes(searchFilter)
+      );
+
+      const allContainer = document.getElementById('adminAllSubdomainsList');
+      if (filteredSubs.length === 0) {
+        allContainer.innerHTML = `<div class="glass-card rounded-2xl p-6 text-center text-xs text-slate-500">No matching user domain activity found.</div>`;
+      } else {
+        allContainer.innerHTML = filteredSubs.map(sub => {
+          const dateLabel = sub.createdAt ? new Date(sub.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : 'Recent';
+          const isGifted = sub.utr === 'ADMIN-GIFT-FREE';
+          return `
+            <div class="glass-card rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="space-y-1">
+                <div class="flex flex-wrap items-center gap-2">
+                  <p class="font-extrabold text-sm text-slate-900">${sub.fullDomain}</p>
+                  <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${sub.status === 'Active' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-amber-50 text-amber-700 border border-amber-200'}">${sub.status}</span>
+                  <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 text-[11px] font-bold">${sub.tier} • ${isGifted ? '🎁 Gifted Free (₹0)' : (sub.price === 0 ? 'Free (₹0)' : 'Paid ₹' + sub.price)}</span>
+                </div>
+                <p class="text-xs text-slate-600">
+                  User: <strong class="text-slate-900">${sub.ownerEmail || 'Unknown'}</strong> •
+                  Target: <code class="bg-slate-100 px-1.5 py-0.5 rounded text-slate-800">${sub.recordType} → ${sub.target}</code> •
+                  <span class="text-slate-400">${dateLabel}</span>
+                </p>
+              </div>
+              <button onclick="deleteSubdomain('${sub.id}')" class="px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold self-start sm:self-center cursor-pointer">Delete</button>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // 4. Settings Form Values
+      document.getElementById('settingAutoApprove').checked = !!settings.autoApprovePaid;
+      document.getElementById('settingUpiId').value = settings.upiId || '9056676842@fam';
+      document.getElementById('settingFdApiKey').value = settings.fdApiKey || '';
+      document.getElementById('settingLogoUrl').value = settings.logoUrl || '';
+      document.getElementById('settingCfZone').value = settings.cfZoneId || '';
+      document.getElementById('settingCfToken').value = settings.cfApiToken || '';
+    }
+
+    // Admin Gift Any Domain Free Handler
+    document.getElementById('adminGiftForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!isOwnerLoggedIn()) return;
+
+      const cleanName = document.getElementById('giftSubName').value.trim().toLowerCase().replace(/[^a-z0-9-]/g, '');
+      const extId = document.getElementById('giftExtSelect').value;
+      const recipientEmail = document.getElementById('giftUserEmail').value.trim().toLowerCase();
+      const targetUrl = extractCleanTarget(document.getElementById('giftTargetUrl').value);
+
+      const extensions = await dbGetAll('extensions');
+      const ext = extensions.find(item => item.id === extId);
+      if (!ext || !cleanName || !recipientEmail || !targetUrl) return;
+
+      const fullDomain = `${cleanName}${ext.domain}`;
+      const existingSubs = await dbGetAll('subdomains');
+      if (existingSubs.some(s => s.fullDomain.toLowerCase() === fullDomain)) {
+        showToast(`${fullDomain} is already registered!`, 'error');
+        return;
+      }
+
+      const giftedObj = {
+        id: 'sub_' + Date.now(),
+        ownerEmail: recipientEmail,
+        name: cleanName,
+        extension: ext.domain,
+        fullDomain: fullDomain,
+        tier: ext.tier,
+        price: 0,
+        recordType: 'CNAME',
+        target: targetUrl,
+        status: 'Active',
+        utr: 'ADMIN-GIFT-FREE',
+        createdAt: new Date().toISOString()
+      };
+
+      const dnsRes = await syncSubdomainToDNS(giftedObj);
+      await dbPut('subdomains', giftedObj);
+      e.target.reset();
+      showToast(dnsRes.synced ? `Gifted ${fullDomain} free & synced via ${dnsRes.provider}!` : `Gifted ${fullDomain} free to ${recipientEmail}!`, 'success');
+      refreshAllViews();
+    });
+
+    // Admin Edit Root Domain Price & Rules Handlers
+    async function openEditPriceModal(extId) {
+      const extensions = await dbGetAll('extensions');
+      const ext = extensions.find(e => e.id === extId);
+      if (!ext) return;
+
+      document.getElementById('editPriceExtId').value = ext.id;
+      document.getElementById('editPriceDomainLabel').textContent = ext.domain;
+      document.getElementById('editPriceTier').value = ext.tier;
+      document.getElementById('editPriceAmount').value = ext.price;
+      document.getElementById('editPriceMinLen').value = ext.minLen;
+
+      const modal = document.getElementById('editPriceModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeEditPriceModal() {
+      const modal = document.getElementById('editPriceModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    document.getElementById('editPriceForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const id = document.getElementById('editPriceExtId').value;
+      const extensions = await dbGetAll('extensions');
+      const ext = extensions.find(item => item.id === id);
+      if (!ext) return;
+
+      ext.tier = document.getElementById('editPriceTier').value;
+      ext.price = parseInt(document.getElementById('editPriceAmount').value, 10) || 0;
+      ext.minLen = parseInt(document.getElementById('editPriceMinLen').value, 10) || 2;
+
+      await dbPut('extensions', ext);
+      closeEditPriceModal();
+      showToast(`Updated ${ext.domain} price to ₹${ext.price}!`, 'success');
+      refreshAllViews();
+    });
+
+    async function approveOrder(id) {
+      const subdomains = await dbGetAll('subdomains');
+      const order = subdomains.find(s => s.id === id);
+      if (!order) return;
+      order.status = 'Active';
+      const dnsRes = await syncSubdomainToDNS(order);
+      await dbPut('subdomains', order);
+      showToast(dnsRes.synced ? `${order.fullDomain} live via ${dnsRes.provider}!` : `${order.fullDomain} approved and activated!`, 'success');
+      refreshAllViews();
+    }
+
+    async function rejectOrder(id) {
+      await dbDelete('subdomains', id);
+      showToast('Order rejected and removed.', 'info');
+      refreshAllViews();
+    }
+
+    document.getElementById('addExtensionForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      let domain = document.getElementById('newExtDomain').value.trim().toLowerCase();
+      if (!domain.startsWith('.')) domain = '.' + domain;
+      const tier = document.getElementById('newExtTier').value;
+      const price = parseInt(document.getElementById('newExtPrice').value, 10) || 0;
+      const minLen = parseInt(document.getElementById('newExtMinLen').value, 10) || 3;
+
+      await dbPut('extensions', {
+        id: 'ext_' + Date.now(),
+        domain,
+        tier,
+        price,
+        minLen,
+        zoneId: '',
+        active: true,
+        desc: `Custom ${tier} tier root domain (${domain}).`
+      });
+
+      e.target.reset();
+      showToast(`Added ${domain} (₹${price}) to store!`, 'success');
+      refreshAllViews();
+    });
+
+    async function toggleExtension(id) {
+      const extensions = await dbGetAll('extensions');
+      const ext = extensions.find(e => e.id === id);
+      if (!ext) return;
+      ext.active = !ext.active;
+      await dbPut('extensions', ext);
+      refreshAllViews();
+    }
+
+    async function deleteExtension(id) {
+      await dbDelete('extensions', id);
+      showToast('Root domain removed.', 'info');
+      refreshAllViews();
+    }
+
+    document.getElementById('settingsForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      await dbPut('settings', {
+        id: 'main_settings',
+        autoApprovePaid: document.getElementById('settingAutoApprove').checked,
+        upiId: document.getElementById('settingUpiId').value.trim() || '9056676842@fam',
+        fdApiKey: document.getElementById('settingFdApiKey').value.trim(),
+        logoUrl: document.getElementById('settingLogoUrl').value.trim(),
+        cfZoneId: document.getElementById('settingCfZone').value.trim(),
+        cfApiToken: document.getElementById('settingCfToken').value.trim()
+      });
+      showToast('Settings saved successfully!', 'success');
+      refreshAllViews();
+    });
+
+    // ==========================================
+    // 9. INITIALIZE APP
+    // ==========================================
+    async function refreshAllViews() {
+      updateAuthUI();
+      await renderExtensionsAndPricing();
+      await renderMyDomains();
+      if (isOwnerLoggedIn() && isAdminAuthenticated) {
+        await renderAdminPanel();
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', async () => {
+      await openDatabase();
+      await refreshAllViews();
+      lucide.createIcons();
+    });
+  </script>
+</body>
+</html>
